@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Train Model</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="wrapper">
+    <!-- Upload Box -->
+    <div class="container">
+      <h1>Upload Dataset.zip</h1>
+      <form action="/" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" accept=".zip" required>
+        <button type="submit" name="upload_btn">Upload</button>
+      </form>
+
+      {% if extracted_folders %}
+      <h3>📂 Classes in Folders:</h3>
+      <ul class="folder-list">
+        {% for folder in extracted_folders %}
+        <li>{{ folder }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    <!-- Model Box -->
+    <div class="model-box">
+      <h1>Custom Model</h1>
+      <form action="/" method="post" onsubmit="showLoading()">
+        <input type="hidden" name="dataset_path" value="{{ extract_path }}">
+        <div class="form-row">
+          <label for="model">Model</label>
+          <select name="model" id="model">
+            <option value="ResNet50" {% if selected_model=='ResNet50' %}selected{% endif %}>ResNet50</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <span>Epochs</span>
+          <input type="number" name="epochs" min="1" value="{{ epochs if epochs }}">
+        </div>
+        <div class="input-group">
+          <span>Batch Size</span>
+          <input type="number" name="batch_size" min="1" value="{{ batch_size if batch_size }}">
+        </div>
+        <div class="input-group">
+          <span>Freeze Layer</span>
+          <input type="number" name="freeze_layer" min="0" value="{{ freeze_layer if freeze_layer }}">
+        </div>
+        <button type="submit" name="train_btn">Train</button>
+      </form>
+
+      <div id="loading">🔄 Loading<span>.</span><span>.</span><span>.</span></div>
+    </div>
+  </div>
+
+  <div class="graph-box">
+    <h3>📊 Training Log:</h3>
+    <div id="train-log"
+      style="background:#e9ecef; color:rgb(0, 0, 0); padding:10px; height:250px; overflow-y:auto; font-family:monospace;"></div>
+  </div>
+
+  <script>
+    const logBox = document.getElementById("train-log");
+    const evtSource = new EventSource("/train_stream");
+
+    evtSource.onmessage = function (e) {
+      logBox.innerHTML += e.data + "<br>";
+      logBox.scrollTop = logBox.scrollHeight;
+    };
+  </script>
+</body>
+
+</html>

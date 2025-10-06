@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Training Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='stylev2.css') }}">
+</head>
+
+<body>
+    <div class="Box">
+        <h2>📊 Accuracy & Loss Graph</h2>
+        <div class="graph-box">
+            <img src="{{ url_for('static', filename=model_graph) }}" alt="Training Graph">
+        </div>
+        
+        <div class="button-group">
+            <a class="btn" href="{{ url_for('download_model', filename=model_file) }}" download>Download</a>
+            <a class="btn-back" href="{{ url_for('home') }}">Home</a>
+        </div>
+    </div>
+</body>
+
+</html>
